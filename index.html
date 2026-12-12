@@ -1,4 +1,6 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>BillardsPlay</title>
+<meta name="claude:search" content="BillardsPlay is a browser 8-ball pool game. Play against a CPU or a friend, with spin, realistic ball physics, rolling balls and touch controls for phones. Similar to 8 Ball Pool.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0f16">
 <style>
 :root{--bg:#0b0f16;--fg:#f2f4f8;--card:#1b2230;--ac:#f5b942;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0f16;--fg:#f2f4f8;--card:#1b2230}}
@@ -6,6 +8,26 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-a
 body{display:flex;flex-direction:column;align-items:center}
 canvas{width:100%;max-width:1000px;aspect-ratio:1000/640;touch-action:none;display:block;cursor:crosshair}
 .bar{display:flex;gap:8px;padding:8px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gm{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;height:calc(100vh - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.m .bar{display:none}
+.m #gm{padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+canvas{flex:none}
+.pn{display:none;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:88px;height:100%;touch-action:none;font-size:11px;color:#aab}
+.m .pn{display:flex}
+#pt{position:relative;width:34px;flex:1;max-height:72%;border-radius:17px;background:linear-gradient(#2c4,#fc3,#e33);touch-action:none}
+#ph{position:absolute;left:-6px;right:-6px;top:0;height:14px;margin-top:-7px;border-radius:7px;background:#fff;box-shadow:0 2px 6px #0008;pointer-events:none}
+#sp{position:relative;width:76px;height:76px;border-radius:50%;background:#f4f4ee;border:2px solid #999;touch-action:none}
+#sp::before,#sp::after{content:"";position:absolute;background:#bbb}
+#sp::before{left:50%;top:0;bottom:0;width:1px}#sp::after{top:50%;left:0;right:0;height:1px}
+#spd{position:absolute;width:16px;height:16px;border-radius:50%;background:#d33;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}
+.pn button{padding:8px 10px;font-size:16px;min-width:38px;min-height:38px;touch-action:none}
+.fa{display:flex;gap:6px}
+#ov{overflow:auto}.m .card button{min-height:44px}
+@media (max-height:480px){.card{padding:12px;gap:6px}.card h1{font-size:20px}button,select{padding:7px 12px;font-size:14px}}
+#rt{display:none;position:fixed;inset:0;background:#0b0f16;z-index:30;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:20px}
+#rt .ph{font-size:64px;animation:rr 2s infinite}@keyframes rr{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){.m #rt{display:flex}}
 button,select{background:var(--card);color:var(--fg);border:1px solid #3a4560;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer}
 button:hover{border-color:var(--ac)}
 #ov{position:fixed;inset:0;background:rgba(8,10,16,.88);display:flex;align-items:center;justify-content:center;z-index:9}
@@ -15,9 +37,10 @@ button:hover{border-color:var(--ac)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
 [hidden]{display:none!important}
 </style></head><body>
-<canvas id="c" width="1000" height="640"></canvas>
+<div id="gm"><div class="pn" id="lp"><span id="pl">0%</span><div id="pt"><div id="ph"></div></div><span>GÜÇ</span></div><canvas id="c" width="1000" height="640"></canvas><div class="pn" id="rp"><span>SPİN</span><div id="sp"><i id="spd"></i></div><div class="fa"><button id="al">◀</button><button id="ar">▶</button></div><span>İNCE AYAR</span><div class="fa"><button id="mb">☰</button><button id="rb">↻</button></div></div></div>
 <div class="bar"><button id="bm">☰ Menü</button><button id="br">↻ Yeniden Başla</button></div>
-<div id="ov"><button id="ub" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;border-color:#f5b942;color:#f5b942">🆕 Güncelleme v1.1</button><div class="card">
+<div id="rt"><div class="ph">📱</div><p>Telefonu yatay çevir</p></div>
+<div id="ov"><button id="ub" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;border-color:#f5b942;color:#f5b942">🆕 Güncelleme v1.2</button><div class="card">
 <h1>🎱 BillardsPlay</h1>
 <div id="mm" style="display:contents">
 <button id="p1">Bilgisayara Karşı</button><button id="p2">2 Oyuncu</button><button id="bs">Ayarlar</button><button id="bh">Nasıl Oynanır?</button><button id="bc" hidden>Devam Et</button></div>
@@ -25,10 +48,11 @@ button:hover{border-color:var(--ac)}
 <div class="row">Ses<select id="s1"><option value="1">Açık</option><option value="0">Kapalı</option></select></div>
 <div class="row">Nişan çizgisi<select id="s2"><option value="1">Açık</option><option value="0">Kapalı</option></select></div>
 <div class="row">CPU zorluğu<select id="s3"><option value="0">Kolay</option><option value="1" selected>Orta</option><option value="2">Zor</option></select></div>
+<div class="row">Titreşim (mobil)<select id="s5"><option value="1">Açık</option><option value="0">Kapalı</option></select></div>
 <div class="row">Çuha rengi<select id="s4"><option value="0">Yeşil</option><option value="1">Mavi</option><option value="2">Kırmızı</option></select></div>
 <button id="sb">Geri</button></div>
-<div id="hp" hidden style="display:contents"><p><b>Nişan:</b> Fareyi beyaz topun etrafında gezdir.<br><b>Vuruş:</b> Basılı tut, fareyi nişanın tersine (geriye) çek, bırakınca vurur. Ne kadar çekersen o kadar güçlü.<br><b>Kural:</b> İlk cebe sokulan top grubunu belirler (düz 1-7 / çizgili 9-15). Önce kendi grubuna vur. Beyaz top cebe girerse, yanlış topa vurursan veya hiçbir top banta çarpmazsa faul: rakip beyaz topu istediği yere koyar. Kendi toplarını bitirince 8'i sok ve kazan. 8'i erken sokarsan kaybedersin.</p><button id="hb">Geri</button></div>
-<div id="up" hidden style="display:contents"><h2 style="margin:0;color:#f5b942">🆕 Güncellemeler</h2><p><b>v1.1</b><br>• Top spin / back spin / yan spin: sağ alttaki SPİN topundan vuruş noktasını seç<br>• Toplar artık dönerek ilerliyor (numara ve çizgi dönüşü), beyaz topta kırmızı nokta<br>• Yan spin ile eğri gidiş ve bantta sapma<br>• Top spin ile ileri kayma, back spin ile geri çekme<br>• Kenardan sert vurunca miscue riski<br>• Cebe düşme animasyonu<br>• Güç yüzdesi, atış ve faul sayacı<br>• Güncelleme menüsü eklendi<br><br><b>v1.0</b><br>• İlk sürüm: 8 ball kuralları, CPU, 2 oyuncu, ayarlar</p><button id="uk">Geri</button></div>
+<div id="hp" hidden style="display:contents"><p>📱 <b>Mobil:</b> Parmağınla beyaz topun çevresinde sürükleyerek nişan al (ince ayar ◀ ▶), soldaki GÜÇ çubuğunu aşağı çekip bırakınca vurur, sağdaki daireden spin ayarla.<br><b>Nişan:</b> Fareyi beyaz topun etrafında gezdir.<br><b>Vuruş:</b> Basılı tut, fareyi nişanın tersine (geriye) çek, bırakınca vurur. Ne kadar çekersen o kadar güçlü.<br><b>Kural:</b> İlk cebe sokulan top grubunu belirler (düz 1-7 / çizgili 9-15). Önce kendi grubuna vur. Beyaz top cebe girerse, yanlış topa vurursan veya hiçbir top banta çarpmazsa faul: rakip beyaz topu istediği yere koyar. Kendi toplarını bitirince 8'i sok ve kazan. 8'i erken sokarsan kaybedersin.</p><button id="hb">Geri</button></div>
+<div id="up" hidden style="display:contents"><h2 style="margin:0;color:#f5b942">🆕 Güncellemeler</h2><p><b>v1.2 — Mobil</b><br>• Android ve iOS desteği: yatay ekrana otomatik uyum, tam ekran, keskin görüntü<br>• Dokunmatik kontroller: parmakla top çevresinde sürükleyerek nişan, ◀ ▶ ile ince ayar<br>• Sol GÜÇ çubuğunu aşağı çekip bırakınca vurur<br>• Sağda büyük SPİN dairesi<br>• Beyaz top elindeyken parmağın üstünde görünür yerleştirme<br>• Titreşim geri bildirimi, ses kilidi düzeltmesi, dikey ekranda döndür uyarısı<br><br><b>v1.1</b><br>• Top spin / back spin / yan spin: sağ alttaki SPİN topundan vuruş noktasını seç<br>• Toplar artık dönerek ilerliyor (numara ve çizgi dönüşü), beyaz topta kırmızı nokta<br>• Yan spin ile eğri gidiş ve bantta sapma<br>• Top spin ile ileri kayma, back spin ile geri çekme<br>• Kenardan sert vurunca miscue riski<br>• Cebe düşme animasyonu<br>• Güç yüzdesi, atış ve faul sayacı<br>• Güncelleme menüsü eklendi<br><br><b>v1.0</b><br>• İlk sürüm: 8 ball kuralları, CPU, 2 oyuncu, ayarlar</p><button id="uk">Geri</button></div>
 </div></div>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
@@ -41,7 +65,7 @@ let sx=0,sy=0,sd=false,shots=[0,0],fouls=[0,0],anim=[],balls=[],cur=0,groups=[nu
 const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const nm=i=>i?(S.cpu?'CPU':'Oyuncu 2'):(S.cpu?'Sen':'Oyuncu 1');
 const say=t=>{msg=t;msgT=performance.now()+3800};
-function snd(v,f){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),k=ac.createGain();o.type='triangle';o.frequency.value=f*(.9+Math.random()*.2);k.gain.setValueAtTime(Math.min(.5,v*.35),ac.currentTime);k.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(f<200?.3:.09));o.connect(k);k.connect(ac.destination);o.start();o.stop(ac.currentTime+.32)}catch(e){}}
+function snd(v,f){if(MOB&&navigator.vibrate&&v>.4&&S.vib!==false)navigator.vibrate(f<200?25:8);if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const o=ac.createOscillator(),k=ac.createGain();o.type='triangle';o.frequency.value=f*(.9+Math.random()*.2);k.gain.setValueAtTime(Math.min(.5,v*.35),ac.currentTime);k.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(f<200?.3:.09));o.connect(k);k.connect(ac.destination);o.start();o.stop(ac.currentTime+.32)}catch(e){}}
 function newGame(cpu){
  S.cpu=cpu;shots=[0,0];fouls=[0,0];anim=[];sx=sy=0;cur=0;groups=[null,null];tray=[];potted=[];inHand=true;kitchen=true;pw=0;drag=false;
  balls=[{n:0,x:L+(R-L)*.25,y:CY,vx:0,vy:0,on:true}];
@@ -50,7 +74,7 @@ function newGame(cpu){
  for(let k=0;k<15;k++)if(!sl[k])sl[k]=rest.pop();
  const x0=L+(R-L)*.73,dx=r*1.74,dy=r*2.04;let k=0;
  for(let i=0;i<5;i++)for(let j=0;j<=i;j++)balls.push({n:sl[k++],x:x0+i*dx,y:CY+(j-i/2)*dy,vx:0,vy:0,on:true});
- say('Kırış atışı: beyaz topu sol çeyrekte yerleştir ve tıkla');
+ say(MOB?'Kırış: beyaz topu sürükle, bırakınca yerleşir':'Kırış atışı: beyaz topu sol çeyrekte yerleştir ve tıkla');
  $('ov').hidden=true;next();
 }
 function next(){state='aim';if(S.cpu&&cur===1){state='cpu';setTimeout(cpuPlay,700)}}
@@ -147,11 +171,11 @@ function table(){
 function hud(){
  g.textBaseline='alphabetic';
  for(let i=0;i<2;i++){const x=i?970:30,al=i?'right':'left';
-  g.textAlign=al;g.font='bold 17px sans-serif';g.fillStyle=cur===i&&state!=='over'?'#f5b942':'#aab';g.fillText((cur===i?'▶ ':'')+nm(i),x,24);
-  const gr=groups[i];g.font='12px sans-serif';g.fillStyle='#889';
+  g.textAlign=al;g.font=(MOB?'bold 22px':'bold 17px')+' sans-serif';g.fillStyle=cur===i&&state!=='over'?'#f5b942':'#aab';g.fillText((cur===i?'▶ ':'')+nm(i),x,24);
+  const gr=groups[i];g.font=(MOB?'16px':'12px')+' sans-serif';g.fillStyle='#889';
   if(!gr){g.fillText('Açık masa',x,44)}
   else{const ns=gr==='s'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15];ns.forEach((n,k)=>{const on=balls.find(b=>b.n===n).on;drawBall(n,i?970-9-k*21:39+k*21,40,8,on?1:.25)});}}
- g.textAlign='center';g.font='bold 15px sans-serif';
+ g.textAlign='center';g.font=(MOB?'bold 20px':'bold 15px')+' sans-serif';
  if(performance.now()<msgT){g.fillStyle='#fff';g.fillText(msg,CX,32)}
  tray.forEach((n,k)=>drawBall(n,45+k*24,583,9));
  g.strokeStyle='#556';g.lineWidth=2;g.strokeRect(8,T,14,B-T);
@@ -173,22 +197,45 @@ function render(){
 let last=0,acc=0;
 function loop(t){const dt=Math.min(50,t-last);last=t;acc+=dt;
  while(acc>=16.67){acc-=16.67;if(state==='move'){phys();for(const b of balls)if(b.on)roll(b)}}
- render();requestAnimationFrame(loop)}
+ render();ui();requestAnimationFrame(loop)}
 function ori(b){const rd=()=>{const z=Math.random()*2-1,t=Math.random()*6.283,s=Math.sqrt(1-z*z);return[s*Math.cos(t),s*Math.sin(t),z]};b.p=rd();let q=rd();const d=q[0]*b.p[0]+q[1]*b.p[1]+q[2]*b.p[2];q=q.map((v,i)=>v-d*b.p[i]);const l=Math.hypot(...q)||1;b.q=q.map(v=>v/l)}
 function rot(v,kx,ky,c,s){const[x,y,z]=v,d=kx*x+ky*y;return[x*c+ky*z*s+kx*d*(1-c),y*c-kx*z*s+ky*d*(1-c),z*c+(kx*y-ky*x)*s]}
 function roll(b){const sp=Math.hypot(b.vx,b.vy);if(sp<.01)return;if(!b.p)ori(b);const th=sp/r,kx=-b.vy/sp,ky=b.vx/sp,c=Math.cos(th),s=Math.sin(th);b.p=rot(b.p,kx,ky,c,s);b.q=rot(b.q,kx,ky,c,s)}
 function setSp(m){let dx=(m.x-SP[0])/SP[2],dy=(m.y-SP[1])/SP[2];const l=Math.hypot(dx,dy);if(l>.9){dx*=.9/l;dy*=.9/l}sx=dx;sy=dy}
 function spinUI(){const[x,y,q]=SP;g.fillStyle='#aab';g.font='11px sans-serif';g.textAlign='center';g.fillText('SPİN',x,y-q-5);g.beginPath();g.arc(x,y,q,0,7);g.fillStyle=human()?'#f4f4ee':'#8a8a85';g.fill();g.strokeStyle='#999';g.lineWidth=1;g.beginPath();g.moveTo(x-q,y);g.lineTo(x+q,y);g.moveTo(x,y-q);g.lineTo(x,y+q);g.stroke();g.beginPath();g.arc(x+sx*q,y+sy*q,5,0,7);g.fillStyle='#d33';g.fill();g.fillStyle='#778';g.fillText('Atış '+shots[0]+'-'+shots[1]+'  ·  Faul '+fouls[0]+'-'+fouls[1],660,587)}
+const MOB=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let kk=0,fa=0,tl=null,pdr=false,sdr=false;
+if(MOB){document.body.classList.add('m');SP[0]=-999}
+function fit(){const gm=$('gm'),cs=getComputedStyle(gm),aw=gm.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(MOB?176:0),ah=gm.clientHeight,s=Math.max(.2,Math.min(aw/W,ah/H));cv.style.maxWidth='none';cv.style.width=W*s+'px';cv.style.height=H*s+'px';const k=Math.min(2.5,Math.max(1,(devicePixelRatio||1)*s));if(Math.abs(k-kk)>.01){kk=k;cv.width=W*k|0;cv.height=H*k|0}g.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+function ui(){if(!MOB)return;if(fa&&human()&&!inHand)aim+=fa*.0025;$('ph').style.top=pw*100+'%';$('pl').textContent=Math.round(pw*100)+'%';$('spd').style.left=50+sx*50+'%';$('spd').style.top=50+sy*50+'%'}
+function tdn(e){const m=pos(e);cv.setPointerCapture(e.pointerId);tl=m;if(inHand)place({x:m.x,y:m.y-48})}
+function tmv(m){if(!tl)return;const c=balls[0];if(inHand){place({x:m.x,y:m.y-48});tl=m;return}if(Math.hypot(m.x-c.x,m.y-c.y)>30){let d=Math.atan2(m.y-c.y,m.x-c.x)-Math.atan2(tl.y-c.y,tl.x-c.x);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;aim+=d}tl=m}
+function tup(){if(tl&&inHand&&human()){inHand=false;const c=balls[0];aim=Math.atan2(CY-c.y,860-c.x)}tl=null}
+function goFS(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}).catch(()=>{})}catch(x){}}
+const pt=$('pt'),spad=$('sp');
+function setPw(e){const b=pt.getBoundingClientRect();pw=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))}
+pt.onpointerdown=e=>{if(!human()||inHand)return;pdr=true;pt.setPointerCapture(e.pointerId);setPw(e)};
+pt.onpointermove=e=>{if(pdr)setPw(e)};
+pt.onpointerup=pt.onpointercancel=()=>{if(!pdr)return;pdr=false;if(pw>.05)fire(aim,pw);else pw=0};
+function spp(e){const b=spad.getBoundingClientRect();let dx=(e.clientX-b.left-b.width/2)/(b.width/2),dy=(e.clientY-b.top-b.height/2)/(b.height/2);const l=Math.hypot(dx,dy);if(l>.9){dx*=.9/l;dy*=.9/l}sx=dx;sy=dy}
+spad.onpointerdown=e=>{if(human()){spad.setPointerCapture(e.pointerId);sdr=true;spp(e)}};spad.onpointermove=e=>{if(sdr&&human())spp(e)};spad.onpointerup=spad.onpointercancel=()=>sdr=false;
+for(const[id,v]of[['al',-1],['ar',1]]){const b=$(id);b.onpointerdown=()=>fa=v;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>fa=0}
+$('mb').onclick=()=>$('bm').click();$('rb').onclick=()=>$('br').click();$('s5').onchange=e=>S.vib=e.target.value==='1';
+$('ov').addEventListener('click',e=>{if(MOB&&e.target.tagName==='BUTTON')goFS()});
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(x){}},{once:true});
+fit();setTimeout(fit,120);
 const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
 function place(m){const x=Math.max(L+r,Math.min(kitchen?L+(R-L)/4:R-r,m.x)),y=Math.max(T+r,Math.min(B-r,m.y));if(okPos(x,y)){balls[0].x=x;balls[0].y=y;return true}return false}
-cv.onpointermove=e=>{const m=pos(e);mouse=m;if(!human())return;if(sd){setSp(m);return}const c=balls[0];
+cv.onpointermove=e=>{const m=pos(e);mouse=m;if(!human())return;if(e.pointerType!=='mouse'){tmv(m);return}if(sd){setSp(m);return}const c=balls[0];
  if(inHand)place(m);
  else if(drag){const dx=Math.cos(aim),dy=Math.sin(aim);pw=Math.max(0,Math.min(1,((d0.x-m.x)*dx+(d0.y-m.y)*dy)/180))}
  else aim=Math.atan2(m.y-c.y,m.x-c.x)};
-cv.onpointerdown=e=>{if(!human())return;const m=pos(e),c=balls[0];if(Math.hypot(m.x-SP[0],m.y-SP[1])<SP[2]+8){sd=true;cv.setPointerCapture(e.pointerId);setSp(m);return}cv.setPointerCapture(e.pointerId);
+cv.onpointerdown=e=>{if(!human())return;if(e.pointerType!=='mouse'){tdn(e);return}const m=pos(e),c=balls[0];if(Math.hypot(m.x-SP[0],m.y-SP[1])<SP[2]+8){sd=true;cv.setPointerCapture(e.pointerId);setSp(m);return}cv.setPointerCapture(e.pointerId);
  if(inHand){if(place(m)){inHand=false;aim=Math.atan2(CY-c.y,CX-c.x)}return}
  aim=Math.atan2(m.y-c.y,m.x-c.x);drag=true;d0=m;pw=0};
-cv.onpointerup=()=>{sd=false;if(drag){drag=false;if(pw>.05)fire(aim,pw);else pw=0}};
+cv.onpointerup=e=>{if(e.pointerType!=='mouse'){tup();return}sd=false;if(drag){drag=false;if(pw>.05)fire(aim,pw);else pw=0}};
 const sw=id=>{for(const k of['mm','st','hp','up'])$(k).hidden=k!==id;$('ub').hidden=id!=='mm'};
 $('p1').onclick=()=>{$('ov').querySelector('h1').textContent='🎱 BillardsPlay';newGame(true)};
 $('p2').onclick=()=>{$('ov').querySelector('h1').textContent='🎱 BillardsPlay';newGame(false)};
